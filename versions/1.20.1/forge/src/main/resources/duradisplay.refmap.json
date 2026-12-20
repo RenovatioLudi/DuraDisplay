@@ -1,0 +1,16 @@
+{
+  "mappings": {
+    "gtnhqol/duradisplay/mixin/GuiGraphicsMixin": {
+      "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V": "Lnet/minecraft/client/gui/GuiGraphics;m_280302_(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
+      "Lnet/minecraft/world/item/ItemStack;isBarVisible()Z": "Lnet/minecraft/world/item/ItemStack;m_150947_()Z"
+    }
+  },
+  "data": {
+    "searge": {
+      "gtnhqol/duradisplay/mixin/GuiGraphicsMixin": {
+        "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V": "Lnet/minecraft/client/gui/GuiGraphics;m_280302_(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
+        "Lnet/minecraft/world/item/ItemStack;isBarVisible()Z": "Lnet/minecraft/world/item/ItemStack;m_150947_()Z"
+      }
+    }
+  }
+}

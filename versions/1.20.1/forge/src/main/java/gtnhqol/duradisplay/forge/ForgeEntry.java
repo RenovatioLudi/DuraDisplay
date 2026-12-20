@@ -1,40 +1,44 @@
 package gtnhqol.duradisplay.forge;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import gtnhqol.duradisplay.DuraDisplay;
-import net.minecraft.client.KeyMapping;
+import gtnhqol.duradisplay.util.DurabilityLikeInfo;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.settings.KeyConflictContext;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModList;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.fml.IExtensionPoint;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.network.NetworkConstants;
+import org.jetbrains.annotations.Nullable;
 
-/** The Forge 1.20.1 entry point. Client-only: on a dedicated server it does nothing. */
+/** Forge 1.20.1 entrypoint (client-only). */
 @Mod(DuraDisplay.MODID)
 public final class ForgeEntry {
 
     public ForgeEntry() {
+        ModLoadingContext.get().registerExtensionPoint(
+                IExtensionPoint.DisplayTest.class,
+                () -> new IExtensionPoint.DisplayTest(() -> NetworkConstants.IGNORESERVERONLY, (a, b) -> true));
         if (FMLEnvironment.dist != Dist.CLIENT) return;
-        Client.init(FMLJavaModLoadingContext.get().getModEventBus());
+        Client.init();
     }
 
-    /** Kept in its own class so a server never loads the client classes it names. */
     private static final class Client {
-        static void init(IEventBus modBus) {
-            DuraDisplay.hello = new KeyMapping(DuraDisplay.KEY_HELLO, KeyConflictContext.IN_GAME,
-                    InputConstants.Type.KEYSYM, InputConstants.KEY_H, DuraDisplay.CATEGORY);
-            modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(DuraDisplay.hello));
-            modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
-                    DuraDisplay.onClientStarted(ModList.get().isLoaded("notenoughitems"))));
-            MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
-                if (e.phase == TickEvent.Phase.END) DuraDisplay.onClientTick();
-            });
+        static void init() {
+            DuraDisplay.init(FMLPaths.CONFIGDIR.get());
+            DuraDisplay.energyProvider = Client::queryEnergy;
+        }
+
+        @Nullable
+        private static DurabilityLikeInfo queryEnergy(ItemStack stack) {
+            IEnergyStorage storage = stack.getCapability(ForgeCapabilities.ENERGY).orElse(null);
+            if (storage == null) return null;
+            int max = storage.getMaxEnergyStored();
+            if (max <= 0) return null;
+            return DurabilityLikeInfo.of(storage.getEnergyStored(), max);
         }
     }
 }

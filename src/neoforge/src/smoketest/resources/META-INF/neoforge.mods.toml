@@ -1,0 +1,16 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="LGPL-3.0-or-later"
+
+[[mods]]
+modId="duradisplay_smoketest"
+version="0"
+displayName="DuraDisplay smoke test driver (dev only)"
+description="Drives the client from duradisplay-smoketest/script.txt for DuraDisplay tests."
+
+[[dependencies.duradisplay_smoketest]]
+modId="duradisplay"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="CLIENT"
