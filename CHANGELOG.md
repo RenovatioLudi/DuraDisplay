@@ -1,4 +1,7 @@
 # Changelog
 
 ## 0.1.0
-- First version.
+- Ported GTNewHorizons/DuraDisplay (tag 1.5.0 / 1.4.7) across Minecraft 1.20.1 (Forge, Fabric) and 1.21.1, 26.1.2, 26.2, 26.3, and 26.4 (NeoForge, Fabric).
+- Added Text (0.5x scale, 1px black outline, numpad 1–9), horizontal Bar, and bottom-anchored VerticalBar renderers with smooth sub-pixel bars.
+- Added all five GTNH color modes (`RYGDurability`, `Threshold`, `Vanilla`, `Single`, `Smooth`) and six text formats (`PERCENT`, `REMAINING`, `USED`, `MAX`, `FRACTION`, `CONTAINER`).
+- Added durability, charge (Forge/NeoForge/Fabric energy + optional AE2 power), gadgets (Flint & Steel, AE2 cutting knives), and container (vanilla bundles) overlays with `config/duradisplay.properties`.

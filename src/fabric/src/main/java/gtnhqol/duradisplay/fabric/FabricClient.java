@@ -1,39 +1,54 @@
 package gtnhqol.duradisplay.fabric;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import gtnhqol.duradisplay.DuraDisplay;
+import gtnhqol.duradisplay.util.DurabilityLikeInfo;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-//#if <=1.21.1
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-//#else
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.minecraft.resources.Identifier;
-//#endif
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.KeyMapping;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
-/** The Fabric entry point (fabric.mod.json, "client"). */
+/** Fabric client entrypoint. */
 public final class FabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        //#if <=1.21.1
-        DuraDisplay.hello = KeyBindingHelper.registerKeyBinding(new KeyMapping(DuraDisplay.KEY_HELLO,
-                InputConstants.Type.KEYSYM, InputConstants.KEY_H, DuraDisplay.CATEGORY));
-        //#elif <=26.2
-        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(DuraDisplay.MODID, "main"));
-        DuraDisplay.hello = KeyMappingHelper.registerKeyMapping(new KeyMapping(DuraDisplay.KEY_HELLO,
-                InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
-        //#else
-        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(DuraDisplay.MODID, "main"));
-        DuraDisplay.hello = KeyMappingHelper.registerKeyMapping(new KeyMapping(DuraDisplay.KEY_HELLO,
-                InputConstants.Type.KEYBOARD, InputConstants.KEY_H, category));
-        //#endif
+        DuraDisplay.init(FabricLoader.getInstance().getConfigDir());
+        initEnergyProvider();
+    }
 
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> DuraDisplay.onClientTick());
-        ClientLifecycleEvents.CLIENT_STARTED.register(mc ->
-                DuraDisplay.onClientStarted(FabricLoader.getInstance().isModLoaded("notenoughitems")));
+    private static void initEnergyProvider() {
+        try {
+            Class<?> storageCls = Class.forName("team.reborn.energy.api.EnergyStorage");
+            Field itemField = storageCls.getField("ITEM");
+            Object itemLookup = itemField.get(null);
+            Class<?> ctxCls = Class.forName("net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext");
+            Method withConstant = ctxCls.getMethod("withConstant", ItemStack.class);
+            Method findMethod = itemLookup.getClass().getMethod("find", ItemStack.class, Object.class);
+            Method getAmount = storageCls.getMethod("getAmount");
+            Method getCapacity = storageCls.getMethod("getCapacity");
+
+            DuraDisplay.energyProvider = stack -> queryEnergy(itemLookup, withConstant, findMethod,
+                    getAmount, getCapacity, stack);
+        } catch (Throwable ignored) {
+            // Team Reborn Energy API is optional
+        }
+    }
+
+    @Nullable
+    private static DurabilityLikeInfo queryEnergy(Object lookup, Method withConstant, Method find,
+            Method getAmount, Method getCapacity, ItemStack stack) {
+        try {
+            Object ctx = withConstant.invoke(null, stack);
+            Object storage = find.invoke(lookup, stack, ctx);
+            if (storage == null) return null;
+            long max = ((Number) getCapacity.invoke(storage)).longValue();
+            if (max <= 0) return null;
+            long current = ((Number) getAmount.invoke(storage)).longValue();
+            return DurabilityLikeInfo.of(current, max);
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 }

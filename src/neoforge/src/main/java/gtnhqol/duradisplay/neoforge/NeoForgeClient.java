@@ -1,51 +1,43 @@
 package gtnhqol.duradisplay.neoforge;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import gtnhqol.duradisplay.DuraDisplay;
-import net.minecraft.client.KeyMapping;
-//#if >=26.1.2
-import net.minecraft.resources.Identifier;
-//#endif
+import gtnhqol.duradisplay.util.DurabilityLikeInfo;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.capabilities.Capabilities;
+//#if 1.21.1
+import net.neoforged.neoforge.energy.IEnergyStorage;
+//#else
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+//#endif
+import org.jetbrains.annotations.Nullable;
 
-/** The NeoForge entry point: a client-only mod (it does nothing on a dedicated server). */
+/** NeoForge client entrypoint. */
 @Mod(value = DuraDisplay.MODID, dist = Dist.CLIENT)
 public final class NeoForgeClient {
 
-    //#if <=1.21.1
-    private static final String CATEGORY = DuraDisplay.CATEGORY;
-    //#else
-    private static final KeyMapping.Category CATEGORY =
-            new KeyMapping.Category(Identifier.fromNamespaceAndPath(DuraDisplay.MODID, "main"));
-    //#endif
+    public NeoForgeClient() {
+        DuraDisplay.init(FMLPaths.CONFIGDIR.get());
+        DuraDisplay.energyProvider = NeoForgeClient::queryEnergy;
+    }
 
-    public NeoForgeClient(IEventBus modBus) {
-        //#if <=26.2
-        DuraDisplay.hello = new KeyMapping(DuraDisplay.KEY_HELLO, KeyConflictContext.IN_GAME,
-                InputConstants.Type.KEYSYM, InputConstants.KEY_H, CATEGORY);
+    @Nullable
+    private static DurabilityLikeInfo queryEnergy(ItemStack stack) {
+        //#if 1.21.1
+        IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        if (storage == null) return null;
+        int max = storage.getMaxEnergyStored();
+        if (max <= 0) return null;
+        return DurabilityLikeInfo.of(storage.getEnergyStored(), max);
         //#else
-        DuraDisplay.hello = new KeyMapping(DuraDisplay.KEY_HELLO, KeyConflictContext.IN_GAME,
-                InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY);
+        EnergyHandler handler = ItemAccess.forStack(stack).getCapability(Capabilities.Energy.ITEM);
+        if (handler == null) return null;
+        long max = handler.getCapacityAsLong();
+        if (max <= 0) return null;
+        return DurabilityLikeInfo.of(handler.getAmountAsLong(), max);
         //#endif
-
-        //#if <=1.21.1
-        modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(DuraDisplay.hello));
-        //#else
-        modBus.addListener((RegisterKeyMappingsEvent e) -> {
-            e.registerCategory(CATEGORY);
-            e.register(DuraDisplay.hello);
-        });
-        //#endif
-        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
-                DuraDisplay.onClientStarted(ModList.get().isLoaded("notenoughitems"))));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> DuraDisplay.onClientTick());
     }
 }

@@ -1,14 +1,31 @@
 # DuraDisplay
 
-A client-side quality of life mod ported from GT New Horizons for Minecraft 1.20.1 (Forge, Fabric) and 1.21.1, 26.1.2,
-26.2, 26.3 and 26.4 (NeoForge, Fabric). Not affiliated with the GTNH team.
+A client-side port of [GTNewHorizons/DuraDisplay](https://github.com/GTNewHorizons/DuraDisplay) (tag `1.5.0` / `1.4.7`,
+commit `bde1aca`) for Minecraft 1.20.1 (Forge, Fabric) and 1.21.1, 26.1.2, 26.2, 26.3, and 26.4 (NeoForge, Fabric).
+Not affiliated with the GTNH team.
 
-## Guide
-Press H in game (Controls > DuraDisplay to change it). The mod writes a line to the log. That's all it does for now.
+## What it does
+Replaces vanilla item durability bars with configurable numerical overlays, horizontal bars, or vertical bars on hotbar,
+inventory, container, armor, and recipe-viewer slots:
 
-If NEI Rewrite is installed, the mod uses it. It runs fine without it.
+- **Durability (`durability`)**: damaged tools and armor shown as bottom-center percentages (`RYGDurability` green-yellow-red
+  gradient) with a 1-pixel black outline. Hidden when undamaged (`ShowWhenFull=false`) and on unbreakable items.
+- **Charge (`charge`)**: stored item energy shown at top-center (`Smooth` gradient, shown when full). Reads Forge/NeoForge
+  energy capabilities (`ForgeCapabilities.ENERGY` on 1.20.1, `Capabilities.EnergyStorage.ITEM` on 1.21.1,
+  `Capabilities.Energy.ITEM` on 26.x), optional Fabric Team Reborn Energy API, and optional AE2 `IAEItemPowerStorage`.
+- **Gadgets (`gadgets`)**: remaining use count in white for allowlisted low-durability utility items (`minecraft:flint_and_steel`,
+  `ae2:certus_quartz_cutting_knife`, `ae2:nether_quartz_cutting_knife`), shown even when full.
+- **Container (`container`)**: remaining (or used, via `container.ShowFullness`) capacity on vanilla bundles (`48/64`), hidden
+  when empty by default.
+
+Settings live in `config/duradisplay.properties` and follow GTNH's module names, defaults, styles (`Text`, `Bar`, `VerticalBar`),
+formats (`PERCENT`, `REMAINING`, `USED`, `MAX`, `FRACTION`, `CONTAINER`), numpad positions (`1`–`9`), and color modes
+(`RYGDurability`, `Threshold`, `Vanilla`, `Single`, `Smooth`). Some 1.7.10-only mod handlers
+are left out because they do not apply on modern versions.
 
 ## Building
-`tools/build.sh all` builds every version. The jars to test land in `dist/dev/`. `tools/build.sh 26.2` builds one.
+- `tools/build.sh all` builds every version and copies dev jars to `dist/dev/`.
+- `tools/build.sh all --driver` also builds the dev-only smoke test drivers.
+- `tools/build.sh 26.2` builds a single version.
 
 License: LGPL-3.0-or-later.
