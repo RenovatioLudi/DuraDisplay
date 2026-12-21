@@ -37,7 +37,7 @@ public final class DuraDisplaySmoke {
     private static final String WORLD = "duratest";
 
     /** Pixel counts per shot: slots[0..8][green, yellow, red, white] and inv[green, yellow, red]. */
-    private record ShotStats(int[][] slots, int[] inv) {
+    private record ShotStats(int[][] slots, int[] inv, int[][] pixels, int[] slotOrigin, double scale) {
     }
 
     private final Deque<String> queue = new ArrayDeque<>();
@@ -175,6 +175,50 @@ public final class DuraDisplaySmoke {
                 int got = st == null ? -1 : st.inv[ci];
                 check("shot " + name + " inventory " + a[2] + " >= " + min,
                         st != null && got >= min, String.valueOf(got));
+            }
+            case "slotdiff" -> {
+                // slotdiff <shotA> <shotB> <slot> <minDifferentPixels>: the two shots must differ in that slot
+                int n = slotDiff(a[1], a[2], Integer.parseInt(a[3]));
+                int min = Integer.parseInt(a[4]);
+                check("slot " + a[3] + " differs between " + a[1] + " and " + a[2] + " (>= " + min + ")", n >= min, String.valueOf(n));
+            }
+            case "slotsame" -> {
+                int n = slotDiff(a[1], a[2], Integer.parseInt(a[3]));
+                int max = Integer.parseInt(a[4]);
+                check("slot " + a[3] + " same in " + a[1] + " and " + a[2] + " (<= " + max + ")", n >= 0 && n <= max, String.valueOf(n));
+            }
+            case "slotrgb" -> {
+                // slotrgb <shot> <slot> <RRGGBB> <tolerance> <minPixels> [x0 y0 x1 y1 in slot GUI px]
+                int n = countRgb(a);
+                check("shot " + a[1] + " slot " + a[2] + " has colour " + a[3] + " +-" + a[4] + " >= " + a[5]
+                        + (a.length > 9 ? " in box " + a[6] + "," + a[7] + "," + a[8] + "," + a[9] : ""),
+                        n >= Integer.parseInt(a[5]), String.valueOf(n));
+            }
+            case "slotrgbnone" -> {
+                int n = countRgb(a);
+                check("shot " + a[1] + " slot " + a[2] + " has no colour " + a[3] + " +-" + a[4]
+                        + (a.length > 9 ? " in box " + a[6] + "," + a[7] + "," + a[8] + "," + a[9] : "") + " (<= " + a[5] + ")",
+                        n >= 0 && n <= Integer.parseInt(a[5]), String.valueOf(n));
+            }
+            case "cfg" -> {
+                // cfg <module> <field> <value>: set a public field of DuraDisplayConfig.<module> (enum, boolean, int, hex list)
+                try {
+                    setConfig(a[1], a[2], a[3]);
+                    report("cfg " + a[1] + "." + a[2] + "=" + a[3]);
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    errors++;
+                    report("ERROR cfg " + line + ": " + e);
+                }
+            }
+            case "parsecfg" -> {
+                // parsecfg <module> <key> <value> <field> <expected>: load a properties value through the real parser
+                try {
+                    String got = parseConfig(a[1], a[2], a[3], a[4]);
+                    check("config " + a[1] + "." + a[2] + "=" + a[3] + " -> " + a[4], a[5].equals(got), got);
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    errors++;
+                    report("ERROR parsecfg " + line + ": " + e);
+                }
             }
             case "quit" -> {
                 report("QUIT errors=" + errors + " passes=" + passes + " fails=" + fails);
@@ -368,6 +412,8 @@ public final class DuraDisplaySmoke {
         int imgW = img.getWidth();
         int imgH = img.getHeight();
         int[][] slots = new int[9][4];
+        int[][] pixels = new int[9][];
+        int[] origin = new int[18];
         int hotbarBaseX = (guiW / 2) - 91 + 3;
         int hotbarBaseY = guiH - 19;
 
@@ -379,10 +425,16 @@ public final class DuraDisplaySmoke {
             int y0 = clamp((int) Math.floor((gy + 1) * scale), 0, imgH);
             int y1 = clamp((int) Math.ceil((gy + 16) * scale), 0, imgH);
             int whiteY0 = clamp((int) Math.floor((gy + 10) * scale), 0, imgH);
+            int[] px9 = new int[Math.max(0, (x1 - x0) * (y1 - y0))];
+            pixels[i] = px9;
+            origin[i * 2] = x0;
+            origin[i * 2 + 1] = y0;
+            int pw = x1 - x0;
 
             for (int py = y0; py < y1; py++) {
                 for (int px = x0; px < x1; px++) {
                     int p = SmokeVersion.argb(img, px, py);
+                    px9[(py - y0) * pw + (px - x0)] = p;
                     int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
                     if (isGreen(r, g, b)) slots[i][0]++;
                     else if (isYellow(r, g, b)) slots[i][1]++;
@@ -408,7 +460,7 @@ public final class DuraDisplaySmoke {
                 else if (isRed(r, g, b)) inv[2]++;
             }
         }
-        return new ShotStats(slots, inv);
+        return new ShotStats(slots, inv, pixels, origin, scale);
     }
 
     private static boolean isGreen(int r, int g, int b) {
@@ -439,6 +491,79 @@ public final class DuraDisplaySmoke {
 
     private static int clamp(int v, int lo, int hi) {
         return Math.max(lo, Math.min(hi, v));
+    }
+
+    private int slotDiff(String an, String bn, int slot) {
+        ShotStats x = stats.get(an), y = stats.get(bn);
+        if (x == null || y == null || x.pixels[slot].length != y.pixels[slot].length) return -1;
+        int n = 0;
+        for (int i = 0; i < x.pixels[slot].length; i++) if (x.pixels[slot][i] != y.pixels[slot][i]) n++;
+        return n;
+    }
+
+    /** Counts pixels near a colour; box is in slot-local GUI pixels (0..16), default the whole slot. */
+    private int countRgb(String[] a) {
+        ShotStats st = stats.get(a[1]);
+        if (st == null) return -1;
+        int slot = Integer.parseInt(a[2]);
+        int want = Integer.parseInt(a[3], 16);
+        int tol = Integer.parseInt(a[4]);
+        int bx0 = 0, by0 = 0, bx1 = 16, by1 = 16;
+        if (a.length > 9) {
+            bx0 = Integer.parseInt(a[6]); by0 = Integer.parseInt(a[7]);
+            bx1 = Integer.parseInt(a[8]); by1 = Integer.parseInt(a[9]);
+        }
+        int[] px = st.pixels[slot];
+        int pw = (int) Math.ceil(16 * st.scale);
+        if (pw <= 0 || px.length == 0) return -1;
+        int h = px.length / pw;
+        int n = 0;
+        for (int i = 0; i < px.length; i++) {
+            int x = i % pw, y = i / pw;
+            double gx = x / st.scale, gy = y / st.scale;
+            if (gx < bx0 || gx >= bx1 || gy < by0 || gy >= by1) continue;
+            int p = px[i];
+            if (Math.abs(((p >> 16) & 255) - ((want >> 16) & 255)) <= tol
+                    && Math.abs(((p >> 8) & 255) - ((want >> 8) & 255)) <= tol
+                    && Math.abs((p & 255) - (want & 255)) <= tol) n++;
+        }
+        return n;
+    }
+
+    private static Object module(String name) throws ReflectiveOperationException {
+        return DuraDisplayConfig.class.getField(name).get(null);
+    }
+
+    private static void setConfig(String module, String field, String value) throws ReflectiveOperationException {
+        Object m = module.equals("general") ? null : module(module);
+        java.lang.reflect.Field f = module.equals("general") ? DuraDisplayConfig.class.getField(field) : m.getClass().getField(field);
+        Class<?> t = f.getType();
+        Object v;
+        if (t == boolean.class) v = Boolean.parseBoolean(value);
+        else if (t == int.class) v = Integer.decode(value);
+        else if (t == double[].class) v = java.util.Arrays.stream(value.split(",")).mapToDouble(Double::parseDouble).toArray();
+        else if (t == int[].class) v = java.util.Arrays.stream(value.split(",")).mapToInt(x -> Integer.parseInt(x, 16)).toArray();
+        else if (t.isEnum()) {
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            Object e = Enum.valueOf((Class) t, value);
+            v = e;
+        } else throw new IllegalArgumentException("unsupported field type " + t);
+        f.set(m, v);
+    }
+
+    /** Runs the real properties loader on one key and prints a public field (arrays comma separated, ints as hex when 'hex:'). */
+    private static String parseConfig(String module, String key, String value, String field) throws ReflectiveOperationException {
+        Object m = module(module);
+        java.util.Properties props = new java.util.Properties();
+        props.setProperty(module + "." + key, value);
+        java.lang.reflect.Method load = m.getClass().getDeclaredMethod("load", java.util.Properties.class);
+        load.setAccessible(true);
+        load.invoke(m, props);
+        Object v = m.getClass().getField(field).get(m);
+        if (v instanceof Integer i && field.equals("color")) return Integer.toHexString(i);
+        if (v instanceof int[] ia) return java.util.Arrays.stream(ia).mapToObj(Integer::toHexString).collect(java.util.stream.Collectors.joining(","));
+        if (v instanceof double[] da) return java.util.Arrays.stream(da).mapToObj(String::valueOf).collect(java.util.stream.Collectors.joining(","));
+        return String.valueOf(v);
     }
 
     private void check(String what, boolean ok, String got) {
