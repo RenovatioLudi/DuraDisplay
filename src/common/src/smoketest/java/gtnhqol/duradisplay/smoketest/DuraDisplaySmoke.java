@@ -497,7 +497,12 @@ public final class DuraDisplaySmoke {
         ShotStats x = stats.get(an), y = stats.get(bn);
         if (x == null || y == null || x.pixels[slot].length != y.pixels[slot].length) return -1;
         int n = 0;
-        for (int i = 0; i < x.pixels[slot].length; i++) if (x.pixels[slot][i] != y.pixels[slot][i]) n++;
+        for (int i = 0; i < x.pixels[slot].length; i++) {
+            int p = x.pixels[slot][i], q = y.pixels[slot][i];
+            // the world behind the hotbar shifts by one level per channel between frames, so only count real changes
+            if (Math.abs(((p >> 16) & 255) - ((q >> 16) & 255)) > 8 || Math.abs(((p >> 8) & 255) - ((q >> 8) & 255)) > 8
+                    || Math.abs((p & 255) - (q & 255)) > 8) n++;
+        }
         return n;
     }
 
