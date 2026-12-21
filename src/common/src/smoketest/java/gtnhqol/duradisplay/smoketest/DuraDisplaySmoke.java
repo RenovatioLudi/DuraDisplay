@@ -37,7 +37,7 @@ public final class DuraDisplaySmoke {
     private static final String WORLD = "duratest";
 
     /** Pixel counts per shot: slots[0..8][green, yellow, red, white] and inv[green, yellow, red]. */
-    private record ShotStats(int[][] slots, int[] inv, int[][] pixels, int[] slotOrigin, double scale) {
+    private record ShotStats(int[][] slots, int[] inv, int[][] pixels, int[] slotOrigin, double scale, int invPink) {
     }
 
     private final Deque<String> queue = new ArrayDeque<>();
@@ -199,6 +199,12 @@ public final class DuraDisplaySmoke {
                 check("shot " + a[1] + " slot " + a[2] + " has no colour " + a[3] + " +-" + a[4]
                         + (a.length > 9 ? " in box " + a[6] + "," + a[7] + "," + a[8] + "," + a[9] : "") + " (<= " + a[5] + ")",
                         n >= 0 && n <= Integer.parseInt(a[5]), String.valueOf(n));
+            }
+            case "invpink" -> {
+                // invpink <shot> <min>: pixels of colour FF55FF inside the open inventory's slot area (mod-only colour)
+                ShotStats st = stats.get(a[1]);
+                int got = st == null ? -1 : st.invPink;
+                check("shot " + a[1] + " inventory has FF55FF >= " + a[2], got >= Integer.parseInt(a[2]), String.valueOf(got));
             }
             case "cfg" -> {
                 // cfg <module> <field> <value>: set a public field of DuraDisplayConfig.<module> (enum, boolean, int, hex list)
@@ -445,6 +451,7 @@ public final class DuraDisplaySmoke {
         }
 
         int[] inv = new int[3];
+        int invPink = 0;
         int leftPos = (guiW - 176) / 2;
         int topPos = (guiH - 166) / 2;
         int ix0 = clamp((int) Math.floor((leftPos + 7) * scale), 0, imgW);
@@ -455,12 +462,13 @@ public final class DuraDisplaySmoke {
             for (int px = ix0; px < ix1; px++) {
                 int p = SmokeVersion.argb(img, px, py);
                 int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
+                if (Math.abs(r - 255) <= 6 && Math.abs(g - 0x55) <= 6 && Math.abs(b - 255) <= 6) invPink++;
                 if (isGreen(r, g, b)) inv[0]++;
                 else if (isYellow(r, g, b)) inv[1]++;
                 else if (isRed(r, g, b)) inv[2]++;
             }
         }
-        return new ShotStats(slots, inv, pixels, origin, scale);
+        return new ShotStats(slots, inv, pixels, origin, scale, invPink);
     }
 
     private static boolean isGreen(int r, int g, int b) {
