@@ -124,23 +124,44 @@ public class ConfigDurabilityLike {
         for (String line : comment.split("\n")) {
             out.append("# ").append(line).append('\n');
         }
+        note(out, "Enable " + c + " module");
         out.append(c).append(".Enable=").append(enabled).append('\n');
+        note(out, "Style of the Overlay, can be Text, Bar, or VerticalBar");
         out.append(c).append(".Style=").append(style.name()).append('\n');
+        note(out, "Show " + c + " percentage when item is undamaged/full");
         out.append(c).append(".ShowWhenFull=").append(showWhenFull).append('\n');
+        note(out, "Show " + c + " percentage when empty");
         out.append(c).append(".ShowWhenEmpty=").append(showWhenEmpty).append('\n');
+        note(out, "Location in item where the " + c + " percentage will be (numpad style)");
         out.append(c).append(".StyleConfig.Text.Position=").append(numPadPosition).append('\n');
+        note(out, "Format of the text");
         out.append(c).append(".StyleConfig.Text.TextFormat=").append(textFormat.name()).append('\n');
+        note(out, "Smooth the bar length");
         out.append(c).append(".StyleConfig.Bars.SmoothBar=").append(smoothBar).append('\n');
+        note(out, "Offset the bar by this amount");
         out.append(c).append(".StyleConfig.Bars.BarOffset=").append(barOffset).append('\n');
+        note(out, "Show bar background");
         out.append(c).append(".StyleConfig.Bars.ShowBackground=").append(showBackground).append('\n');
+        note(out, "ColorType of the Overlay, can be RYGDurability, Threshold, Vanilla, Single, Smooth");
         out.append(c).append(".Color.ColorType=").append(colorType.name()).append('\n');
+        note(out, "List of numbers in ascending order from 0-100 that set the thresholds for durability color mapping. "
+                + "Colors are the list of colors in ThreeColors\nBy default from Red -> Yellow -> Green by default");
         out.append(c).append(".Color.ColorThresholds=")
                 .append(colorThreshold[0]).append(',').append(colorThreshold[colorThreshold.length - 1]).append('\n');
+        note(out, "Color of the Overlay (hex code, no prefix)");
         out.append(c).append(".Color.Color=").append(formatHex(color)).append('\n');
+        note(out, "Colors used in Threshold/Smooth color mode (hex code, no prefix)");
         out.append(c).append(".Color.ThreeColors=")
                 .append(formatHex(threeColors[0])).append(',')
                 .append(formatHex(threeColors[1])).append(',')
                 .append(formatHex(threeColors[2])).append('\n');
+    }
+
+    /** One {@code #} line above a key for each line of GTNH's comment on it. */
+    private static void note(StringBuilder out, String text) {
+        for (String line : text.split("\n")) {
+            out.append("# ").append(line).append('\n');
+        }
     }
 
     private static String formatHex(int rgb) {

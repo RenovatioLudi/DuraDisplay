@@ -155,7 +155,7 @@ public final class DuraDisplayConfig {
         for (ConfigDurabilityLike module : MODULES) {
             module.appendProperties(out);
             if (module == container) {
-                out.append("# Makes containers show how many slots are taken on true, remaining on false\n");
+                out.append("# Makes containers show how many slots are taken on true, how many slots are remaining when false\n");
                 out.append("container.ShowFullness=").append(showFullness).append('\n');
             }
         }
