@@ -3,7 +3,7 @@ import gtnhqol.duradisplay.util.ColorType;
 import gtnhqol.duradisplay.util.DurabilityFormatter;
 import gtnhqol.duradisplay.util.DurabilityFormatter.Format;
 
-/** Offline checks of the real ColorType and DurabilityFormatter against the formulas. No game needed. */
+/** Offline checks of the real ColorType and DurabilityFormatter against GTNH's formulas. No game needed. */
 public class UnitTest {
     static int fails = 0, passes = 0;
 
