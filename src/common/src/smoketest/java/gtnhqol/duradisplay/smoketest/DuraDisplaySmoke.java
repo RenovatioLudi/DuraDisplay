@@ -206,6 +206,17 @@ public final class DuraDisplaySmoke {
                 int got = st == null ? -1 : st.invPink;
                 check("shot " + a[1] + " inventory has FF55FF >= " + a[2], got >= Integer.parseInt(a[2]), String.valueOf(got));
             }
+            case "fakecharge" -> {
+                // fakecharge on|off: the energy provider reports 50 of 100 for the iron helmet (slot 4) only
+                if (a[1].equals("on")) {
+                    gtnhqol.duradisplay.DuraDisplay.energyProvider = stack ->
+                            stack.is(net.minecraft.world.item.Items.IRON_HELMET)
+                                    ? gtnhqol.duradisplay.util.DurabilityLikeInfo.of(50, 100) : null;
+                } else {
+                    gtnhqol.duradisplay.DuraDisplay.energyProvider = null;
+                }
+                report("fakecharge " + a[1]);
+            }
             case "cfg" -> {
                 // cfg <module> <field> <value>: set a public field of DuraDisplayConfig.<module> (enum, boolean, int, hex list)
                 try {
