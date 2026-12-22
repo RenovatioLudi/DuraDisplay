@@ -17,12 +17,23 @@ public final class OverlayCharge extends OverlayDurabilityLike {
     @Nullable
     private static Method ae2GetMax;
 
+    private static boolean gtChecked;
+    @Nullable
+    private static Method gtGetElectricItem;
+    @Nullable
+    private static Method gtGetCharge;
+    @Nullable
+    private static Method gtGetMaxCharge;
+
     public OverlayCharge() {
         super(DuraDisplayConfig.charge);
     }
 
     @Override
     protected DurabilityLikeInfo getDurabilityLikeInfo(ItemStack stack) {
+        // GregTech's own EU first, as GTNH reads it: a converted FE view of the same item would be a second-hand number
+        DurabilityLikeInfo gt = readGtCharge(stack);
+        if (gt != null) return gt;
         if (DuraDisplay.energyProvider != null) {
             DurabilityLikeInfo info = DuraDisplay.energyProvider.apply(stack);
             if (info != null && !info.isNaN()) {
@@ -31,6 +42,33 @@ public final class OverlayCharge extends OverlayDurabilityLike {
         }
         DurabilityLikeInfo ae2 = readAe2Power(stack);
         return ae2 != null ? ae2 : DurabilityLikeInfo.EMPTY;
+    }
+
+    /** EU of a GregTech CEu electric item, looked up by reflection so the mod runs without it. */
+    @Nullable
+    private static DurabilityLikeInfo readGtCharge(ItemStack stack) {
+        if (!gtChecked) {
+            gtChecked = true;
+            try {
+                gtGetElectricItem = Class.forName("com.gregtechceu.gtceu.api.capability.GTCapabilityHelper")
+                        .getMethod("getElectricItem", ItemStack.class);
+                Class<?> item = Class.forName("com.gregtechceu.gtceu.api.capability.IElectricItem");
+                gtGetCharge = item.getMethod("getCharge");
+                gtGetMaxCharge = item.getMethod("getMaxCharge");
+            } catch (Throwable ignored) {
+                gtGetElectricItem = null;
+            }
+        }
+        if (gtGetElectricItem == null || stack.isEmpty()) return null;
+        try {
+            Object electric = gtGetElectricItem.invoke(null, stack);
+            if (electric == null) return null;
+            long max = (Long) gtGetMaxCharge.invoke(electric);
+            if (max <= 0) return null;
+            return DurabilityLikeInfo.of((double) (Long) gtGetCharge.invoke(electric), (double) max);
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     @Nullable

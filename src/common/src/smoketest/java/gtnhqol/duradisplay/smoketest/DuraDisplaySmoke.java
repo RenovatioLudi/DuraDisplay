@@ -115,6 +115,10 @@ public final class DuraDisplaySmoke {
             case "wait" -> waitTicks = Integer.parseInt(a[1]);
             case "selfcheck" -> runSelfChecks();
             case "giveitems" -> giveTestItems(mc);
+            case "cmd" -> {
+                mc.player.connection.sendCommand(line.substring(4).strip());
+                waitTicks = 5;
+            }
             case "resetconfig" -> {
                 DuraDisplayConfig.resetDefaults();
                 report("config reset to GTNH defaults");
