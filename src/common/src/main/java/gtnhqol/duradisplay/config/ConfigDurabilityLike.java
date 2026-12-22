@@ -168,9 +168,12 @@ public class ConfigDurabilityLike {
         return String.format(Locale.ROOT, "%06x", rgb & 0xFFFFFF);
     }
 
+    /** As Forge 1.7.10 reads it: anything but true or false keeps the default. */
     static boolean getBool(Properties p, String key, boolean def) {
         String v = p.getProperty(key);
-        return v == null ? def : Boolean.parseBoolean(v.trim());
+        if (v == null) return def;
+        if (v.trim().equalsIgnoreCase("true")) return true;
+        return v.trim().equalsIgnoreCase("false") ? false : def;
     }
 
     private static int getInt(Properties p, String key, int def) {

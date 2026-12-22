@@ -36,7 +36,7 @@ public final class DuraDisplayConfig {
 
     public static final ConfigDurabilityLike charge = new ConfigDurabilityLike(
             "charge",
-            "Charge is the module that shows charge (electricity/power) of items",
+            "Charge is the module that shows charge(Electricity/Power) of items\nGT EU, IC2 EU, RF included",
             true,
             OverlayDurabilityLike.Style.Text,
             DurabilityFormatter.Format.PERCENT,
@@ -53,7 +53,8 @@ public final class DuraDisplayConfig {
 
     public static final ConfigDurabilityLike gadgets = new ConfigDurabilityLike(
             "gadgets",
-            "Gadgets are items that show remaining use count by default",
+            "Gadgets are items that show UseCount(remain) as default\n"
+                    + "including some items whose maxDurability<100\nand GregTech lighters and Paint Sprayer",
             true,
             OverlayDurabilityLike.Style.Text,
             DurabilityFormatter.Format.REMAINING,
@@ -70,7 +71,7 @@ public final class DuraDisplayConfig {
 
     public static final ConfigDurabilityLike container = new ConfigDurabilityLike(
             "container",
-            "Container shows slots/capacity used or remaining",
+            "Container shows slots used out of remaining",
             true,
             OverlayDurabilityLike.Style.Text,
             DurabilityFormatter.Format.CONTAINER,
@@ -87,7 +88,8 @@ public final class DuraDisplayConfig {
 
     public static final ConfigDurabilityLike potionBrew = new ConfigDurabilityLike(
             "potion_brew",
-            "PotionBrew is the module that shows remaining swigs of potions and brews",
+            "PotionBrew is the module that shows the remaining swigs of potions and brews\n"
+                    + "currently Botania brews and Blood Magic AlchemyFlask",
             true,
             OverlayDurabilityLike.Style.Text,
             DurabilityFormatter.Format.REMAINING,

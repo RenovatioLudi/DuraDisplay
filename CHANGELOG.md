@@ -5,4 +5,6 @@
 - Added Text (0.5x scale, 1px black outline, numpad 1 to 9), horizontal Bar, and bottom-anchored VerticalBar renderers with smooth sub-pixel bars.
 - Added all five GTNH color modes (`RYGDurability`, `Threshold`, `Vanilla`, `Single`, `Smooth`) and six text formats (`PERCENT`, `REMAINING`, `USED`, `MAX`, `FRACTION`, `CONTAINER`).
 - Added durability, charge (Forge/NeoForge/Fabric energy + optional AE2 power), gadgets (Flint & Steel, AE2 cutting knives), and container (vanilla bundles) overlays with `config/duradisplay.properties`.
-- The config file now has GTNH's comment above each setting.
+- The config file now has GTNH's comments above each module and setting.
+- A true/false setting with any other value now keeps its default, as in GTNH.
+- Overlay text is smoothed the way GTNH smooths it, which shows at odd GUI scales such as 1, 3 and 5.
