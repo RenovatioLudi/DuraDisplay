@@ -60,13 +60,15 @@ public final class TextRenderer extends OverlayRenderer {
         pose.translate(0.0F, 0.0F, 200.0F);
         pose.scale(0.5F, 0.5F, 1.0F);
 
-        graphics.drawString(font, value, x + 1, y, 0xFF000000, false);
-        graphics.drawString(font, value, x - 1, y, 0xFF000000, false);
-        graphics.drawString(font, value, x, y + 1, 0xFF000000, false);
-        graphics.drawString(font, value, x, y - 1, 0xFF000000, false);
+        if (!SmoothText.draw(graphics, font, value, x, y, argb)) {
+            graphics.drawString(font, value, x + 1, y, 0xFF000000, false);
+            graphics.drawString(font, value, x - 1, y, 0xFF000000, false);
+            graphics.drawString(font, value, x, y + 1, 0xFF000000, false);
+            graphics.drawString(font, value, x, y - 1, 0xFF000000, false);
 
-        pose.translate(0.0F, 0.0F, 1.0F);
-        graphics.drawString(font, value, x, y, argb, false);
+            pose.translate(0.0F, 0.0F, 1.0F);
+            graphics.drawString(font, value, x, y, argb, false);
+        }
 
         pose.popPose();
     }
@@ -83,12 +85,14 @@ public final class TextRenderer extends OverlayRenderer {
         pose.pushMatrix();
         pose.scale(0.5F, 0.5F);
 
-        graphics.text(font, value, x + 1, y, 0xFF000000, false);
-        graphics.text(font, value, x - 1, y, 0xFF000000, false);
-        graphics.text(font, value, x, y + 1, 0xFF000000, false);
-        graphics.text(font, value, x, y - 1, 0xFF000000, false);
+        if (!SmoothText.draw(graphics, font, value, x, y, argb)) {
+            graphics.text(font, value, x + 1, y, 0xFF000000, false);
+            graphics.text(font, value, x - 1, y, 0xFF000000, false);
+            graphics.text(font, value, x, y + 1, 0xFF000000, false);
+            graphics.text(font, value, x, y - 1, 0xFF000000, false);
 
-        graphics.text(font, value, x, y, argb, false);
+            graphics.text(font, value, x, y, argb, false);
+        }
 
         pose.popMatrix();
     }
