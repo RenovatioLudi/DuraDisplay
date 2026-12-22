@@ -1,8 +1,6 @@
 package gtnhqol.duradisplay.util;
 
 import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,7 +16,7 @@ public final class DurabilityFormatter {
     }
 
     private static final DecimalFormat DECIMAL_FORMAT =
-            new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.ROOT));
+            new DecimalFormat("0.#");
 
     private static final String[] PERCENT_CACHE = new String[101];
 
