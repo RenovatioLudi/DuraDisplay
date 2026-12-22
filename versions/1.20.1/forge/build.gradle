@@ -56,7 +56,7 @@ obfuscation {
 }
 
 tasks.named('jar') {
-    manifest.attributes('MixinConfigs': 'duradisplay-forge.mixins.json')
+    manifest.attributes('MixinConfigs': 'duradisplay-forge.mixins.json,duradisplay-gtceu.mixins.json')
 }
 
 processResources {
