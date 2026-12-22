@@ -30,7 +30,7 @@ public final class DurabilityLikeInfo {
     }
 
     public boolean isNaN() {
-        return (current == 0 && max == 0) || max <= 0 || Double.isNaN(current) || Double.isNaN(max);
+        return current == 0 && max == 0;
     }
 
     public double percent() {

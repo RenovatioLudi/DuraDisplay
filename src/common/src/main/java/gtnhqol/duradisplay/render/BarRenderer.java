@@ -41,7 +41,7 @@ public final class BarRenderer extends OverlayRenderer {
     //#if <=1.21.1
     @Override
     public void render(GuiGraphics graphics, Font font, int xPosition, int yPosition) {
-        double clamped = Math.max(0.0, Math.min(1.0, durabilityPercent));
+        double clamped = Math.max(0.0, durabilityPercent);
         double length = smoothBar ? clamped * 13.0 : Math.round(clamped * 13.0);
         int bx = xPosition + 2;
         int by = yPosition + 14 - offset;
@@ -76,7 +76,7 @@ public final class BarRenderer extends OverlayRenderer {
     //#else
     @Override
     public void render(GuiGraphicsExtractor graphics, Font font, int xPosition, int yPosition) {
-        double clamped = Math.max(0.0, Math.min(1.0, durabilityPercent));
+        double clamped = Math.max(0.0, durabilityPercent);
         double length = smoothBar ? clamped * 13.0 : Math.round(clamped * 13.0);
         int bx = xPosition + 2;
         int by = yPosition + 14 - offset;
