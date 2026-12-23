@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+- Fixed a crash at startup with older mod loaders: Fabric Loader before 0.19.5 (Minecraft 1.20.1 and 26.1.2 to 26.3)
+  and NeoForge before 26.1.2.114.
+
 ## 0.1.1
 - The jars now include the license file.
 
