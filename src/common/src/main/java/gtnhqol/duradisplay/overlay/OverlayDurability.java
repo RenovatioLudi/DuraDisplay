@@ -12,12 +12,12 @@ public final class OverlayDurability extends OverlayDurabilityLike {
 
     @Override
     protected DurabilityLikeInfo getDurabilityLikeInfo(ItemStack stack) {
-        if (!stack.isDamageableItem()) return DurabilityLikeInfo.EMPTY;
+        // Not isDamageableItem(): the original shows an unbreakable tool's damage too.
+        if (stack.getMaxDamage() <= 0) return DurabilityLikeInfo.EMPTY;
         if (OverlayGadgets.isAllowListed(stack)) return DurabilityLikeInfo.EMPTY;
 
         double max = stack.getMaxDamage();
-        if (max <= 0) return DurabilityLikeInfo.EMPTY;
-        double current = max - stack.getDamageValue();
+        double current = Math.max(0, max - stack.getDamageValue());
         return DurabilityLikeInfo.of(current, max);
     }
 }

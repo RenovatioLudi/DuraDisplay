@@ -4,6 +4,7 @@
   "package": "gtnhqol.duradisplay.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
+    "CreativeTabMixin",
     "GuiGraphicsMixin",
     "LoadingOverlayMixin"
   ],

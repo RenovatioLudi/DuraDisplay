@@ -61,16 +61,24 @@ public final class TextRenderer extends OverlayRenderer {
         pose.scale(0.5F, 0.5F, 1.0F);
 
         if (!SmoothText.draw(graphics, font, value, x, y, argb)) {
-            graphics.drawString(font, value, x + 1, y, 0xFF000000, false);
-            graphics.drawString(font, value, x - 1, y, 0xFF000000, false);
-            graphics.drawString(font, value, x, y + 1, 0xFF000000, false);
-            graphics.drawString(font, value, x, y - 1, 0xFF000000, false);
-
-            pose.translate(0.0F, 0.0F, 1.0F);
-            graphics.drawString(font, value, x, y, argb, false);
+            put(graphics, font, value, x + 1, y, 0xFF000000);
+            put(graphics, font, value, x - 1, y, 0xFF000000);
+            put(graphics, font, value, x, y + 1, 0xFF000000);
+            put(graphics, font, value, x, y - 1, 0xFF000000);
+            put(graphics, font, value, x, y, argb);
+            graphics.flush();
         }
 
         pose.popPose();
+    }
+
+    /**
+     * Text that neither tests nor writes depth, as the original draws it: where it spills into the next slot, that
+     * slot's item, drawn afterwards, covers it.
+     */
+    private static void put(GuiGraphics graphics, Font font, String value, int x, int y, int argb) {
+        font.drawInBatch(value, x, y, argb, false, graphics.pose().last().pose(), graphics.bufferSource(),
+                Font.DisplayMode.SEE_THROUGH, 0, 0xF000F0);
     }
     //#else
     @Override

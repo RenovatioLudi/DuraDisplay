@@ -1,1 +1,8 @@
-{}
+{
+  "duradisplay.gui.undoChanges": "Undo Changes",
+  "duradisplay.gui.resetToDefault": "Reset to Default",
+  "duradisplay.gui.applyGlobally": "Apply globally",
+  "duradisplay.gui.undoAll": "Undo All Changes. If the Apply globally checkbox is checked changes to child screens will also be undone.",
+  "duradisplay.gui.resetAll": "Reset All to Default. If the Apply globally checkbox is checked values on child screens will also be reset.",
+  "duradisplay.gui.applyGlobally.tooltip": "Apply Undo Changes or Reset to Default globally."
+}

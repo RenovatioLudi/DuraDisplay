@@ -5,8 +5,12 @@ import gtnhqol.duradisplay.overlay.OverlayDurabilityLike;
 import gtnhqol.duradisplay.util.ColorType;
 import gtnhqol.duradisplay.util.DurabilityFormatter;
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 public class ConfigDurabilityLike {
@@ -116,6 +120,81 @@ public class ConfigDurabilityLike {
         colorThreshold = getThresholds(p, c + ".Color.ColorThresholds", defaultColorThreshold);
         color = getHex(p, c + ".Color.Color", defaultColor);
         threeColors = getThreeHex(p, c + ".Color.ThreeColors", defaultThreeColors);
+    }
+
+    /** This module's screen, with the values of each level in the alphabetical order Forge 1.7.10 lists them in. */
+    Category screen(Option... extra) {
+        String c = category;
+        List<Option> options = new ArrayList<>();
+        options.add(bool("Enable", defaultEnabled, "Enable " + c + " module", () -> enabled, v -> enabled = v));
+        options.addAll(Arrays.asList(extra));
+        options.add(bool("ShowWhenEmpty", defaultShowWhenEmpty, "Show " + c + " percentage when empty",
+                () -> showWhenEmpty, v -> showWhenEmpty = v));
+        options.add(bool("ShowWhenFull", defaultShowWhenFull, "Show " + c + " percentage when item is undamaged/full",
+                () -> showWhenFull, v -> showWhenFull = v));
+        options.add(choice("Style", defaultStyle, "Style of the Overlay, can be Text, Bar, or VerticalBar",
+                () -> style, v -> style = v));
+
+        Category text = new Category("text", null, List.of(), List.of(
+                whole("Position", defaultNumPadPosition, 1, 9,
+                        "Location in item where the " + c + " percentage will be (numpad style)",
+                        () -> numPadPosition, v -> numPadPosition = v),
+                choice("TextFormat", defaultTextFormat, "Format of the text", () -> textFormat,
+                        v -> textFormat = v)));
+        Category bars = new Category("bars", null, List.of(), List.of(
+                whole("BarOffset", defaultBarOffset, 0, 16, "Offset the bar by this amount", () -> barOffset,
+                        v -> barOffset = v),
+                bool("ShowBackground", defaultShowBackground, "Show bar background", () -> showBackground,
+                        v -> showBackground = v),
+                bool("SmoothBar", defaultSmoothBar, "Smooth the bar length", () -> smoothBar, v -> smoothBar = v)));
+        Category colors = new Category("color", null, List.of(), List.of(
+                new Option("Color", Option.Type.HEX, formatHex(defaultColor), 0, 0, null,
+                        "Color of the Overlay (hex code, no prefix) [default: " + formatHex(defaultColor) + "]",
+                        () -> formatHex(color), v -> color = parseHex((String) v)),
+                new Option("ColorThresholds", Option.Type.NUMBERS, numbers(defaultColorThreshold), 0, 100, null,
+                        "List of numbers in ascending order from 0-100 that set the thresholds for durability color "
+                                + "mapping. Colors are the list of colors in ThreeColors\n"
+                                + "By default from Red -> Yellow -> Green by default",
+                        () -> numbers(colorThreshold), v -> colorThreshold = ((List<?>) v).stream()
+                                .mapToDouble(n -> Double.parseDouble(n.toString().trim())).sorted().toArray()),
+                choice("ColorType", defaultColorType,
+                        "ColorType of the Overlay, can be RYGDurability, Threshold, Vanilla, Single, Smooth",
+                        () -> colorType, v -> colorType = v),
+                new Option("ThreeColors", Option.Type.HEXES, hexes(defaultThreeColors), 0, 0, null,
+                        "Colors used in Threshold/Smooth color mode (hex code, no prefix)", () -> hexes(threeColors),
+                        v -> threeColors = ((List<?>) v).stream().mapToInt(h -> parseHex(h.toString())).toArray())));
+
+        return new Category(c, comment,
+                List.of(new Category("styleconfig", null, List.of(text, bars), List.of()), colors), options);
+    }
+
+    static Option bool(String name, boolean def, String comment, Supplier<Boolean> get, Consumer<Boolean> set) {
+        return new Option(name, Option.Type.BOOLEAN, def, 0, 0, null, comment + " [default: " + def + "]",
+                get::get, v -> set.accept((Boolean) v));
+    }
+
+    private static Option whole(String name, int def, int min, int max, String comment, Supplier<Integer> get,
+            Consumer<Integer> set) {
+        return new Option(name, Option.Type.INTEGER, Integer.toString(def), min, max, null,
+                comment + " [range: " + min + " ~ " + max + ", default: " + def + "]",
+                () -> Integer.toString(get.get()),
+                v -> set.accept((int) Double.parseDouble(v.toString().trim())));
+    }
+
+    private static <T extends Enum<T>> Option choice(String name, T def, String comment, Supplier<T> get,
+            Consumer<T> set) {
+        List<String> names = Arrays.stream(def.getDeclaringClass().getEnumConstants()).map(Enum::name).toList();
+        return new Option(name, Option.Type.CHOICE, def.name(), 0, 0, names,
+                comment + " [default: " + def.name() + "]", () -> get.get().name(),
+                v -> set.accept(Enum.valueOf(def.getDeclaringClass(), (String) v)));
+    }
+
+    private static List<String> numbers(double[] values) {
+        return Arrays.stream(values).mapToObj(Double::toString).toList();
+    }
+
+    private static List<String> hexes(int[] colors) {
+        return Arrays.stream(colors).mapToObj(ConfigDurabilityLike::formatHex).toList();
     }
 
     public void appendProperties(StringBuilder out) {

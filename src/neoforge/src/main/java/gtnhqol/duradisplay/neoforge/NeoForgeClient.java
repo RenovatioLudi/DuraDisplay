@@ -1,12 +1,15 @@
 package gtnhqol.duradisplay.neoforge;
 
 import gtnhqol.duradisplay.DuraDisplay;
+import gtnhqol.duradisplay.gui.ConfigScreen;
 import gtnhqol.duradisplay.util.DurabilityLikeInfo;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 //#if 1.21.1
 import net.neoforged.neoforge.energy.IEnergyStorage;
 //#else
@@ -19,7 +22,8 @@ import org.jetbrains.annotations.Nullable;
 @Mod(value = DuraDisplay.MODID, dist = Dist.CLIENT)
 public final class NeoForgeClient {
 
-    public NeoForgeClient() {
+    public NeoForgeClient(ModContainer container) {
+        container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> ConfigScreen.create(parent));
         DuraDisplay.init(FMLPaths.CONFIGDIR.get());
         DuraDisplay.energyProvider = NeoForgeClient::queryEnergy;
     }

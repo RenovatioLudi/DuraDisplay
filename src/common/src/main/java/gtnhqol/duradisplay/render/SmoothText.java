@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 //#if <=1.21.1
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 //#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#endif
@@ -109,7 +110,9 @@ public final class SmoothText {
         pose.scale(shrink, shrink, 1.0F);
         graphics.drawManaged(() -> {
             for (int i = 0; i < runs.length; i += 4) {
-                graphics.fill(runs[i], runs[i + 1], runs[i] + runs[i + 2], runs[i + 1] + 1, runs[i + 3]);
+                // no depth, like the text it stands in for (see TextRenderer)
+                graphics.fill(RenderType.guiOverlay(), runs[i], runs[i + 1], runs[i] + runs[i + 2], runs[i + 1] + 1,
+                        runs[i + 3]);
             }
         });
         pose.popPose();

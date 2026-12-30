@@ -3,12 +3,13 @@
   "id": "${mod_id}",
   "version": "${mod_version}",
   "name": "${mod_name}",
-  "description": "Shows numerical durability, charge, gadget uses, and container capacity overlays on item slots. Ported from GT New Horizons. Not affiliated with the GTNH team.",
+  "description": "Shows numerical durability, charge, gadget uses, and container capacity overlays on item slots. A port of the 1.7.10 mod DuraDisplay. Not affiliated with the GTNH team.",
   "authors": ["${mod_authors}"],
   "license": "${mod_license}",
   "environment": "client",
   "entrypoints": {
-    "client": ["gtnhqol.duradisplay.fabric.FabricClient"]
+    "client": ["gtnhqol.duradisplay.fabric.FabricClient"],
+    "modmenu": ["gtnhqol.duradisplay.fabric.ModMenuEntry"]
   },
   "mixins": [
     { "config": "duradisplay.mixins.json", "environment": "client" }

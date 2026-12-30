@@ -4,6 +4,7 @@ import gtnhqol.duradisplay.overlay.Overlay;
 import gtnhqol.duradisplay.overlay.OverlayCharge;
 import gtnhqol.duradisplay.overlay.OverlayContainer;
 import gtnhqol.duradisplay.overlay.OverlayDurability;
+import gtnhqol.duradisplay.overlay.OverlayDurabilityLike;
 import gtnhqol.duradisplay.overlay.OverlayGadgets;
 import gtnhqol.duradisplay.overlay.OverlayPotionBrew;
 import net.minecraft.client.Minecraft;
@@ -22,12 +23,14 @@ public final class DurabilityRenderer {
     public static boolean execute = true;
 
     private static final Overlay[] OVERLAYS = {
-            new OverlayDurability(),
             new OverlayCharge(),
-            new OverlayGadgets(),
             new OverlayContainer(),
+            new OverlayDurability(),
+            new OverlayGadgets(),
             new OverlayPotionBrew()
     };
+
+    private static final boolean[] PASSES = {false, true};
 
     private DurabilityRenderer() {
     }
@@ -37,10 +40,14 @@ public final class DurabilityRenderer {
         if (stack == null || stack.isEmpty()) return;
         if (font == null && (font = Minecraft.getInstance().font) == null) return;
 
-        for (Overlay handler : OVERLAYS) {
-            OverlayRenderer overlay = handler.getRenderer(stack);
-            if (overlay != null) {
-                overlay.render(graphics, font, xPosition, yPosition);
+        // every bar first, then every text, so text stays readable where two modules share an item
+        for (boolean text : PASSES) {
+            for (Overlay handler : OVERLAYS) {
+                if ((handler.config().style == OverlayDurabilityLike.Style.Text) != text) continue;
+                OverlayRenderer overlay = handler.getRenderer(stack);
+                if (overlay != null) {
+                    overlay.render(graphics, font, xPosition, yPosition);
+                }
             }
         }
     }
@@ -50,10 +57,14 @@ public final class DurabilityRenderer {
         if (stack == null || stack.isEmpty()) return;
         if (font == null && (font = Minecraft.getInstance().font) == null) return;
 
-        for (Overlay handler : OVERLAYS) {
-            OverlayRenderer overlay = handler.getRenderer(stack);
-            if (overlay != null) {
-                overlay.render(graphics, font, xPosition, yPosition);
+        // every bar first, then every text, so text stays readable where two modules share an item
+        for (boolean text : PASSES) {
+            for (Overlay handler : OVERLAYS) {
+                if ((handler.config().style == OverlayDurabilityLike.Style.Text) != text) continue;
+                OverlayRenderer overlay = handler.getRenderer(stack);
+                if (overlay != null) {
+                    overlay.render(graphics, font, xPosition, yPosition);
+                }
             }
         }
     }

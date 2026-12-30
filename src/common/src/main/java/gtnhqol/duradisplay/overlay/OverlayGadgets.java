@@ -40,7 +40,7 @@ public final class OverlayGadgets extends OverlayDurabilityLike {
     }
 
     public static boolean isAllowListed(ItemStack stack) {
-        if (!stack.isDamageableItem()) return false;
+        if (stack.getMaxDamage() <= 0) return false;
         return allowListItems().contains(stack.getItem());
     }
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3
+- Added the settings screen the original has, laid out the same way. Open it from the Mods list on Forge and NeoForge, or
+  from Mod Menu on Fabric. Done applies your changes without a restart.
+- Damaged items that are unbreakable now show their durability, as in the original.
+- An item damaged past its maximum now shows 0 instead of a negative number.
+- Creative inventory tab icons no longer get numbers (1.20.1 and 1.21.1).
+- Long text that spills into the next slot is now covered by that slot's item, as in the original.
+- When two modules draw on one item, every bar is now drawn before any text (the original's 1.5.1).
+
 ## 0.1.2
 - Fixed a crash at startup with older mod loaders: Fabric Loader before 0.19.5 (Minecraft 1.20.1 and 26.1.2 to 26.3)
   and NeoForge before 26.1.2.114.

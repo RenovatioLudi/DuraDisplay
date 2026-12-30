@@ -9,6 +9,7 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Properties;
 
 /** Settings matching GTNH DuraDisplay, stored in config/duradisplay.properties. */
@@ -143,6 +144,26 @@ public final class DuraDisplayConfig {
         for (ConfigDurabilityLike module : MODULES) {
             module.resetDefaults();
         }
+    }
+
+    /** The first settings screen: the categories in the order the original lists them. */
+    public static Category screen() {
+        Category general = new Category("general", null, List.of(), List.of(ConfigDurabilityLike.bool("Enable", true,
+                "Enable/disable the entire mod", () -> enable, v -> enable = v)));
+        Option fullness = ConfigDurabilityLike.bool("ShowFullness", false,
+                "Makes containers show how many slots are taken on true, how many slots are remaining when false",
+                () -> showFullness, v -> showFullness = v);
+        return new Category(null, null, List.of(general, charge.screen(), potionBrew.screen(),
+                container.screen(fullness), durability.screen(), gadgets.screen()), List.of());
+    }
+
+    /** Where the settings live, shortened as the original's screen title is. */
+    public static String screenTitle() {
+        return "/.minecraft/config/" + DuraDisplay.MODID + ".properties";
+    }
+
+    public static void save() {
+        if (configFile != null) save(configFile);
     }
 
     private static void save(Path file) {

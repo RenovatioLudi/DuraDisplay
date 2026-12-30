@@ -1,9 +1,11 @@
 package gtnhqol.duradisplay.forge;
 
 import gtnhqol.duradisplay.DuraDisplay;
+import gtnhqol.duradisplay.gui.ConfigScreen;
 import gtnhqol.duradisplay.util.DurabilityLikeInfo;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fml.IExtensionPoint;
@@ -30,6 +32,8 @@ public final class ForgeEntry {
         static void init() {
             DuraDisplay.init(FMLPaths.CONFIGDIR.get());
             DuraDisplay.energyProvider = Client::queryEnergy;
+            ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                    () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> ConfigScreen.create(parent)));
         }
 
         @Nullable

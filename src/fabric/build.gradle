@@ -114,3 +114,8 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = javaVersion
 }
+
+// Mod Menu's config screen types are written out under com/terraformersmc only to compile against
+tasks.matching { it.name == 'jar' || it.name == 'sourcesJar' }.configureEach {
+    exclude 'com/terraformersmc/**'
+}
