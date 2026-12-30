@@ -21,9 +21,9 @@ inventory, container, armor, and recipe-viewer slots:
 - Container (`container`): remaining (or used, via `container.ShowFullness`) capacity on vanilla bundles (`48/64`), hidden
   when empty by default.
 
-Settings live in `config/duradisplay.properties` and follow GTNH's module names, defaults, styles (`Text`, `Bar`, `VerticalBar`),
+Settings live in `config/duradisplay.properties` and follow the original's module names, defaults, styles (`Text`, `Bar`, `VerticalBar`),
 formats (`PERCENT`, `REMAINING`, `USED`, `MAX`, `FRACTION`, `CONTAINER`), numpad positions (`1` to `9`), and color modes
-(`RYGDurability`, `Threshold`, `Vanilla`, `Single`, `Smooth`). GTNH's handlers for 1.7.10-only mods do
+(`RYGDurability`, `Threshold`, `Vanilla`, `Single`, `Smooth`). The original's handlers for 1.7.10-only mods do
 not apply on modern versions.
 
 ## Building
